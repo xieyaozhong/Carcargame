@@ -15,3 +15,14 @@
 @media (max-width:650px){.intro-description{font-size:14px}.intro .text-button,.touch-note{font-size:12px}.intro-features{font-size:12px;gap:7px}.intro-features span+span{padding-left:7px}.mission-card h2{font-size:14px}.mission-card .eyebrow{font-size:12px}.cargo-status{font-size:12px}.action-hint{font-size:14px;max-width:90%}.icon-button{font-size:12px}.pedals .reverse,.pedals .load-button,.pedals .accelerate{font-size:14px}.toast{font-size:14px}.stat>span{font-size:12px}.edition{display:none}}
 @media (max-height:650px) and (min-width:651px){.intro-description{font-size:14px}.intro-controls{display:none}.intro-features{font-size:12px}.mission-card p{font-size:14px}}
 @media (max-height:520px) and (orientation:landscape){.intro-description{font-size:14px}.mission-card h2{font-size:14px}.modal-card p{font-size:14px}}
+
+/* Mobile game UI: suppress native selection handles and iOS long-press callouts. */
+#stage, #stage *, #app button, #app button * {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+@media (any-pointer: coarse) {
+  #app, #app * { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+}
