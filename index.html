@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#172a32">
+  <meta name="description" content="開上堆高機，把磚塊、木材與鋼管送到指定工區。免費工地搬運遊戲，支援電腦與手機。">
+  <title>築場｜工地堆高機</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./game-core.js" defer></script>
+  <script src="./game.js" defer></script>
+</head>
+<body>
+  <main id="app">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="築場首頁"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 19h14V9h5v15h5v3H18v-5H5z" fill="currentColor"/><path d="M7 9h9v8H7z" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="8" cy="26" r="3" fill="currentColor"/><circle cx="17" cy="26" r="3" fill="currentColor"/></svg></span><span>築場<span class="brand-en">FORKLIFT WORKS</span></span></a>
+      <div class="level-heading"><span id="levelNumber">01 / 03</span><strong id="levelName">新手上工</strong></div>
+      <div class="header-tools">
+        <button id="soundButton" class="icon-button" aria-label="開啟音效" title="音效">音效 <span id="soundState">關</span></button>
+        <button id="viewButton" class="icon-button" title="切換跟車與全場視角（M）">全場</button>
+        <button id="pauseButton" class="icon-button pause-button" aria-label="暫停遊戲" title="暫停（Esc）" disabled><span aria-hidden="true">Ⅱ</span></button>
+      </div>
+    </header>
+
+    <section id="stage" aria-label="工地堆高機遊戲場景">
+      <canvas id="gameCanvas" tabindex="-1" aria-label="等角視角工地。使用方向鍵駕駛，空白鍵裝卸貨物。"></canvas>
+      <div class="site-label"><span class="site-dot"></span> 建設現場 <span class="site-id">SITE A — 07</span></div>
+      <div id="playHUD" class="play-hud" hidden>
+        <div class="stat-strip"><div class="stat"><span>剩餘時間</span><strong id="timer">03:00</strong></div><div class="stat"><span>搬運進度</span><strong><span id="progress">0</span><small id="total"> / 3</small></strong></div><div class="stat score-stat"><span>施工積分</span><strong id="score">0000</strong></div></div>
+        <aside class="mission-card"><div class="eyebrow">當前任務</div><h2 id="missionTitle">將建材送進指定工區</h2><p id="missionText">靠近棧板，停穩後裝貨。</p><div class="material-legend"><span><i class="brick-dot"></i>磚塊</span><span><i class="wood-dot"></i>木材</span><span><i class="pipe-dot"></i>鋼管</span></div><div class="cargo-status"><span id="cargoIcon">▱</span><span id="cargoStatus">貨叉空載</span><span class="capacity">1 PALLET</span></div></aside>
+        <canvas id="minimap" width="208" height="162" aria-label="工地地圖"></canvas>
+        <div id="actionHint" class="action-hint"><kbd>SPACE</kbd><span id="hintText">靠近建材後裝貨</span></div>
+        <div id="toast" class="toast" role="status" aria-live="polite"></div>
+        <div class="speed-display"><strong id="speedValue">0</strong><span>km/h</span><span id="gear">N</span></div>
+      </div>
+
+      <section id="intro" class="intro overlay-panel" aria-labelledby="introTitle">
+        <div class="eyebrow"><span class="tiny-square"></span> 今日工事 · 搬運就位</div>
+        <h1 id="introTitle">小小堆高機，<br>大大<span>建設力。</span></h1>
+        <p class="intro-description">戴好安全帽，今天由你掌舵。<br>穿梭工地、穩穩裝貨，讓每一份建材各就各位。</p>
+        <div class="intro-features"><span>3 個工地任務</span><span>3 種建築材料</span><span>1 位王牌駕駛</span></div>
+        <button id="startButton" class="primary-button">開始上工 <span class="button-key">ENTER</span></button>
+        <button id="practiceButton" class="text-button">先練習一下 · 不限時間</button>
+        <div class="intro-controls"><div><span class="key-cluster">W A S D</span><span>駕駛與轉向</span></div><div><kbd>SPACE</kbd><span>裝貨 / 卸貨</span></div></div>
+        <p class="touch-note">手機也能玩，使用畫面下方的駕駛按鈕。</p>
+      </section>
+
+      <section id="modal" class="modal-shade" hidden aria-label="遊戲選單"><div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div id="modalEyebrow" class="eyebrow">稍作休息</div><div id="modalArt" class="modal-art" aria-hidden="true">Ⅱ</div><h2 id="modalTitle">工地暫停中</h2><p id="modalDescription">休息一下，等等繼續上工。</p><div id="resultStats" class="result-stats" hidden></div><button id="modalPrimary" class="primary-button">繼續上工</button><button id="modalSecondary" class="secondary-button">重新挑戰</button><button id="homeButton" class="text-button">回到工地入口</button></div></section>
+
+      <div id="touchControls" class="touch-controls" hidden>
+        <div class="steering"><button data-control="left" aria-label="向左轉">◀</button><button data-control="right" aria-label="向右轉">▶</button></div>
+        <div class="pedals"><button data-control="backward" class="reverse" aria-label="倒車">倒車</button><button id="touchAction" class="load-button" aria-label="裝貨或卸貨">裝卸</button><button data-control="forward" class="accelerate" aria-label="前進">前進</button></div>
+      </div>
+      <div class="scene-caption" id="sceneCaption"><span class="caption-line"></span> 每一座城市，從穩穩的一趟開始。</div>
+    </section>
+
+    <footer class="bottom-bar"><div class="desktop-help"><span><kbd>WASD</kbd> / <kbd>↑ ↓ ← →</kbd> 駕駛</span><span><kbd>SPACE</kbd> 裝卸</span><span><kbd>SHIFT</kbd> 煞車</span><span><kbd>ESC</kbd> 暫停</span></div><div class="footer-note"><span class="safety-icon">!</span> 慢慢開，穩穩放。</div><span class="edition">BUILD. CARRY. REPEAT.</span></footer>
+  </main>
+  <noscript>請開啟 JavaScript，才能開始工地堆高機遊戲。</noscript>
+</body>
+</html>
