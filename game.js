@@ -232,6 +232,13 @@
   window.addEventListener('keyup',e=>{heldCodes.delete(e.code);syncKeys()});
   function loseFocus(){heldCodes.clear();clearInput();if(game.phase==='playing'){game.pause();showModal('paused')}}
   window.addEventListener('blur',loseFocus);document.addEventListener('visibilitychange',()=>{if(document.hidden)loseFocus()});
+  // Block native copy/context menus without cancelling pointer/tap controls or scrolling.
+  const gameApp=$('app');
+  const blockNativeGesture=e=>{
+    if(e.target.closest?.('input, textarea, select, [contenteditable="true"]'))return;
+    if(e.pointerType==='touch'||window.matchMedia('(any-pointer: coarse)').matches||e.target.closest?.('#stage, button'))e.preventDefault();
+  };
+  for(const type of ['contextmenu','selectstart','dragstart'])gameApp.addEventListener(type,blockNativeGesture,{capture:true,passive:false});
   for(const button of document.querySelectorAll('[data-control]')){
     button.addEventListener('pointerdown',e=>{if(game.phase!=='playing')return;e.preventDefault();button.setPointerCapture(e.pointerId);touches.set(e.pointerId,button.dataset.control);button.classList.add('pressed');refreshInput()});
     const release=e=>{touches.delete(e.pointerId);if(![...touches.values()].includes(button.dataset.control))button.classList.remove('pressed');refreshInput()};
