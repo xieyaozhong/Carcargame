@@ -1,62 +1,40 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#172a32">
-  <meta name="description" content="開上堆高機，把磚塊、木材與鋼管送到指定工區。免費工地搬運遊戲，支援電腦與手機。">
-  <title>築場｜工地堆高機</title>
-  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=20261204-touch1">
-  <script src="./game-core.js" defer></script>
-  <script src="./game.js?v=20261204-touch1" defer></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#122b45"><meta name="description" content="積木工地大亂鬥！駕駛堆高機、鐵球車、吊車與推土機，擊敗敵人、購買道具，與朋友連線對戰。"><title>築場 BRAWL｜積木工地大亂鬥</title>
+<link rel="icon" href="./favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="./arena.css?v=20261212-brick1">
+<script src="./vendor/peerjs.min.js" defer></script><script src="./battle-core.js?v=20261212-brick1" defer></script><script src="./brick-renderer.js?v=20261212-brick1" defer></script><script src="./network.js?v=20261212-brick1" defer></script><script src="./arena.js?v=20261212-brick1" defer></script>
 </head>
-<body>
-  <main id="app">
-    <header class="topbar">
-      <a class="brand" href="./" aria-label="築場首頁"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 19h14V9h5v15h5v3H18v-5H5z" fill="currentColor"/><path d="M7 9h9v8H7z" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="8" cy="26" r="3" fill="currentColor"/><circle cx="17" cy="26" r="3" fill="currentColor"/></svg></span><span>築場<span class="brand-en">FORKLIFT WORKS</span></span></a>
-      <div class="level-heading"><span id="levelNumber">01 / 03</span><strong id="levelName">新手上工</strong></div>
-      <div class="header-tools">
-        <button id="soundButton" class="icon-button" aria-label="開啟音效" title="音效">音效 <span id="soundState">關</span></button>
-        <button id="viewButton" class="icon-button" title="切換跟車與全場視角（M）">全場</button>
-        <button id="pauseButton" class="icon-button pause-button" aria-label="暫停遊戲" title="暫停（Esc）" disabled><span aria-hidden="true">Ⅱ</span></button>
-      </div>
-    </header>
-
-    <section id="stage" aria-label="工地堆高機遊戲場景">
-      <canvas id="gameCanvas" tabindex="-1" aria-label="等角視角工地。使用方向鍵駕駛，空白鍵裝卸貨物。"></canvas>
-      <div class="site-label"><span class="site-dot"></span> 建設現場 <span class="site-id">SITE A — 07</span></div>
-      <div id="playHUD" class="play-hud" hidden>
-        <div class="stat-strip"><div class="stat"><span>剩餘時間</span><strong id="timer">03:00</strong></div><div class="stat"><span>搬運進度</span><strong><span id="progress">0</span><small id="total"> / 3</small></strong></div><div class="stat score-stat"><span>施工積分</span><strong id="score">0000</strong></div></div>
-        <aside class="mission-card"><div class="eyebrow">當前任務</div><h2 id="missionTitle">將建材送進指定工區</h2><p id="missionText">靠近棧板，停穩後裝貨。</p><div class="material-legend"><span><i class="brick-dot"></i>磚塊</span><span><i class="wood-dot"></i>木材</span><span><i class="pipe-dot"></i>鋼管</span></div><div class="cargo-status"><span id="cargoIcon">▱</span><span id="cargoStatus">貨叉空載</span><span class="capacity">1 PALLET</span></div></aside>
-        <canvas id="minimap" width="208" height="162" aria-label="工地地圖"></canvas>
-        <div id="actionHint" class="action-hint"><kbd>SPACE</kbd><span id="hintText">靠近建材後裝貨</span></div>
-        <div id="toast" class="toast" role="status" aria-live="polite"></div>
-        <div class="speed-display"><strong id="speedValue">0</strong><span>km/h</span><span id="gear">N</span></div>
-      </div>
-
-      <section id="intro" class="intro overlay-panel" aria-labelledby="introTitle">
-        <div class="eyebrow"><span class="tiny-square"></span> 今日工事 · 搬運就位</div>
-        <h1 id="introTitle">小小堆高機，<br>大大<span>建設力。</span></h1>
-        <p class="intro-description">戴好安全帽，今天由你掌舵。<br>穿梭工地、穩穩裝貨，讓每一份建材各就各位。</p>
-        <div class="intro-features"><span>3 個工地任務</span><span>3 種建築材料</span><span>1 位王牌駕駛</span></div>
-        <button id="startButton" class="primary-button">開始上工 <span class="button-key">ENTER</span></button>
-        <button id="practiceButton" class="text-button">先練習一下 · 不限時間</button>
-        <div class="intro-controls"><div><span class="key-cluster">W A S D</span><span>駕駛與轉向</span></div><div><kbd>SPACE</kbd><span>裝貨 / 卸貨</span></div></div>
-        <p class="touch-note">手機也能玩，使用畫面下方的駕駛按鈕。</p>
-      </section>
-
-      <section id="modal" class="modal-shade" hidden aria-label="遊戲選單"><div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div id="modalEyebrow" class="eyebrow">稍作休息</div><div id="modalArt" class="modal-art" aria-hidden="true">Ⅱ</div><h2 id="modalTitle">工地暫停中</h2><p id="modalDescription">休息一下，等等繼續上工。</p><div id="resultStats" class="result-stats" hidden></div><button id="modalPrimary" class="primary-button">繼續上工</button><button id="modalSecondary" class="secondary-button">重新挑戰</button><button id="homeButton" class="text-button">回到工地入口</button></div></section>
-
-      <div id="touchControls" class="touch-controls" hidden>
-        <div class="steering"><button data-control="left" aria-label="向左轉">◀</button><button data-control="right" aria-label="向右轉">▶</button></div>
-        <div class="pedals"><button data-control="backward" class="reverse" aria-label="倒車">倒車</button><button id="touchAction" class="load-button" aria-label="裝貨或卸貨">裝卸</button><button data-control="forward" class="accelerate" aria-label="前進">前進</button></div>
-      </div>
-      <div class="scene-caption" id="sceneCaption"><span class="caption-line"></span> 每一座城市，從穩穩的一趟開始。</div>
-    </section>
-
-    <footer class="bottom-bar"><div class="desktop-help"><span><kbd>WASD</kbd> / <kbd>↑ ↓ ← →</kbd> 駕駛</span><span><kbd>SPACE</kbd> 裝卸</span><span><kbd>SHIFT</kbd> 煞車</span><span><kbd>ESC</kbd> 暫停</span></div><div class="footer-note"><span class="safety-icon">!</span> 慢慢開，穩穩放。</div><span class="edition">BUILD. CARRY. REPEAT.</span></footer>
-  </main>
-  <noscript>請開啟 JavaScript，才能開始工地堆高機遊戲。</noscript>
-</body>
-</html>
+<body><main id="arenaApp">
+<canvas id="world" tabindex="-1" aria-label="積木工地對戰場景，WASD 駕駛，空白鍵攻擊，E 使用技能"></canvas>
+<header class="topbar"><a class="brand" href="./" aria-label="築場大亂鬥首頁"><span class="brick-logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>築場<span class="brand-sub">BRICKYARD <b>BRAWL</b></span></span></a><div class="edition"><span class="edition-tag">VOL. 02</span> 小積木，大場面。</div><div class="tools"><button id="soundBtn" aria-label="開啟音效">音效 <span>關</span></button><button id="viewBtn" title="切換全場與跟車視角（M）">全場</button><button id="helpBtn" aria-label="操作說明">?</button><button id="pauseBtn" hidden aria-label="暫停或開啟選單">Ⅱ</button></div></header>
+<section id="garage" class="garage" aria-label="載具與模式選擇">
+<div class="eyebrow"><span></span> BUILD IT. DRIVE IT. BRAWL IT.</div><h1>工地是你的。<br><em>開打，也是。</em></h1><p class="lede">換上你的積木載具，打退亂入敵人。<br>賺積分、升級裝備，和朋友爭奪工地王座。</p>
+<div class="section-label"><h2>選擇玩法</h2><span>單人 / 2–4 人連線</span></div>
+<div id="modeOptions" class="mode-options" role="group" aria-label="遊戲模式"><button data-mode="elimination" aria-pressed="false"><b>淘汰對決</b><span>最後站著的人</span></button><button data-mode="score" aria-pressed="true" class="selected"><b>積分爭霸</b><span>180 秒搶分</span></button><button data-mode="foreman" aria-pressed="false"><b>工頭保衛</b><span>雙隊基地攻防</span></button></div>
+<p id="modeDescription" class="selection-description">擊敗對手與隨機敵人賺取積分，時間結束時最高分獲勝。倒下後可重生。</p>
+<div class="section-label"><h2>挑一台上場</h2><span id="vehicleBadge">01 / 04</span></div>
+<div id="vehicleOptions" class="vehicle-options" role="group" aria-label="選擇載具"><button data-vehicle="forklift" class="selected" aria-pressed="true"><canvas width="176" height="130" aria-hidden="true"></canvas><b>堆高機</b></button><button data-vehicle="wrecker" aria-pressed="false"><canvas width="176" height="130" aria-hidden="true"></canvas><b>鐵球車</b></button><button data-vehicle="crane" aria-pressed="false"><canvas width="176" height="130" aria-hidden="true"></canvas><b>吊車</b></button><button data-vehicle="bulldozer" aria-pressed="false"><canvas width="176" height="130" aria-hidden="true"></canvas><b>推土機</b></button></div>
+<div class="vehicle-detail"><span id="vehicleRole">靈活突擊</span><p id="vehicleDescription">近身叉擊，衝刺突圍。適合初次上場的駕駛。</p></div>
+<div class="driver-row"><label for="driverName">駕駛暱稱</label><input id="driverName" maxlength="16" value="積木工程師" autocomplete="off" spellcheck="false"></div>
+<div class="launch-actions"><button id="soloBtn" class="primary">單人開戰 <small>含電腦對手</small></button><button id="onlineBtn" class="secondary">多人連線 <small>建立 / 加入房間</small></button></div><a class="classic-link" href="./classic.html">想慢慢開？回到經典搬運模式</a>
+</section>
+<div id="worldCaption" class="world-caption"><span class="caption-pill">全新積木戰場</span><strong>每塊積木，都有主場。</strong><span>4 款載具 · 3 種玩法 · 隨機亂入敵人</span></div>
+<section id="hud" class="hud" hidden aria-label="對戰狀態">
+<div class="match-info"><span id="matchMode">積分爭霸</span><strong id="clock">03:00</strong><span id="connectionBadge">單人戰局</span></div>
+<div class="player-card"><div class="player-heading"><span id="playerName">你</span><span id="vehicleName">堆高機</span></div><div class="health-row"><span id="healthText">100 / 100</span><span>裝甲</span></div><div class="health-track"><div id="healthFill"></div></div><div class="wallet-row"><span><i class="coin-dot"></i><b id="coinCount">0</b> 可用點數</span><button id="shopBtn">商店 <kbd>B</kbd></button></div></div>
+<div id="foremanHUD" class="foreman-hud" hidden><div class="foreman-blue"><span>藍隊工頭</span><strong id="blueForeman">100%</strong><meter id="blueMeter" min="0" max="1" value="1"></meter></div><div class="foreman-red"><span>橘隊工頭</span><strong id="redForeman">100%</strong><meter id="redMeter" min="0" max="1" value="1"></meter></div></div>
+<aside class="leaderboard"><div class="board-heading"><span>即時戰況</span><small id="waveLabel">敵人出沒中</small></div><ol id="scoreList"></ol></aside>
+<div id="respawnBanner" class="respawn-banner" hidden></div><div class="ability-hud"><div><kbd>SPACE</kbd><span id="attackLabel">叉擊</span><strong id="attackReady">就緒</strong></div><div class="special"><kbd>E</kbd><span id="skillLabel">衝刺</span><strong id="skillReady">就緒</strong></div></div>
+<div id="touchControls" class="touch-controls"><div class="drive-pad"><button data-control="left" aria-label="向左轉">左轉</button><div><button data-control="forward" aria-label="前進">前進</button><button data-control="backward" aria-label="倒車">倒車</button></div><button data-control="right" aria-label="向右轉">右轉</button></div><div class="attack-pad"><button data-control="skill" class="skill-touch" aria-label="施放載具技能">技能</button><button data-control="attack" class="attack-touch" aria-label="持續攻擊">攻擊</button></div></div>
+</section>
+<aside id="shop" class="shop-panel" hidden aria-label="積木補給商店"><div class="panel-top"><div><div class="eyebrow">PIT STOP</div><h2>工地補給站</h2></div><button id="closeShop" class="close" aria-label="關閉商店">×</button></div><p class="shop-note">用擊敗敵人賺到的點數補給。購物時戰鬥持續，先找安全的位置！</p><div class="shop-balance"><span>可用點數</span><strong id="shopBalance">0</strong></div><div id="shopItems"></div><p id="shopFeedback" role="status"></p></aside>
+<section id="roomModal" class="modal" hidden><div class="dialog room-dialog" role="dialog" aria-modal="true" aria-labelledby="roomTitle"><div class="panel-top"><div><div class="eyebrow">BRING YOUR CREW</div><h2 id="roomTitle">一起把工地鬧大。</h2></div><button id="closeRoom" class="close" aria-label="關閉連線房間">×</button></div>
+<div id="roomSetup"><p>建立房間，分享房號或連結給朋友。支援 2–4 人，即時同步對戰。</p><button id="hostBtn" class="primary">建立新房間</button><div class="or-line">或加入朋友的房間</div><div class="join-row"><label class="sr-only" for="roomCodeInput">房間代碼</label><input id="roomCodeInput" placeholder="輸入房號" maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false"><button id="joinBtn" class="secondary">加入</button></div></div>
+<div id="roomLobby" hidden><div class="room-code-row"><span>房間代碼<strong id="roomCode">------</strong></span><button id="copyRoom" class="secondary compact">複製邀請連結</button></div><div class="room-settings"><label>對戰模式<select id="roomMode"><option value="elimination">淘汰對決</option><option value="score">積分爭霸</option><option value="foreman">工頭保衛</option></select></label><label>你的載具<select id="roomVehicle"><option value="forklift">堆高機</option><option value="wrecker">鐵球車</option><option value="crane">吊車</option><option value="bulldozer">推土機</option></select></label></div><div id="roomRoster" class="room-roster"></div><button id="readyBtn" class="primary">準備好了</button><button id="roomStartBtn" class="primary" hidden>開始連線對戰</button><p class="room-tip">兩人以上、全員準備後由房主開始。工頭保衛戰依加入順序交錯分為藍、橘兩隊。</p></div>
+<p id="networkStatus" class="network-status" role="status" aria-live="polite">朋友用同一個遊戲網址就能加入。</p><p class="network-note">連線時請讓房主保持頁面開啟。部分公司網路、VPN 或行動網路可能無法建立直連。</p>
+</div></section>
+<section id="menuModal" class="modal" hidden><div class="dialog menu-dialog" role="dialog" aria-modal="true" aria-labelledby="menuTitle"><div class="eyebrow" id="menuEyebrow">TAKE A BREATHER</div><div id="menuSymbol" class="menu-symbol">Ⅱ</div><h2 id="menuTitle">稍作休息，再戰。</h2><p id="menuDescription">戰局已暫停。</p><div id="resultTable" class="result-table" hidden></div><button id="menuPrimary" class="primary">回到戰場</button><button id="menuSecondary" class="secondary">返回車庫</button></div></section>
+<section id="helpModal" class="modal" hidden><div class="dialog help-dialog" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><div class="panel-top"><h2 id="helpTitle">工地生存手冊</h2><button id="closeHelp" class="close" aria-label="關閉操作說明">×</button></div><div class="help-keys"><span><kbd>WASD / 方向鍵</kbd> 前進、倒車與轉向</span><span><kbd>空白鍵 / J</kbd> 持續攻擊</span><span><kbd>E / K</kbd> 載具專屬技能</span><span><kbd>Shift</kbd> 煞車</span><span><kbd>B</kbd> 補給商店</span><span><kbd>M</kbd> 全場 / 跟車視角</span></div><p>車頭對準敵人再攻擊。擊敗亂入敵人或玩家可得到積分與點數；積分決定排名，點數能用來購物，花點數不會減少積分。</p><p>淘汰對決沒有重生。積分爭霸和工頭保衛可在倒下後重生。工頭保衛的同隊玩家不會互相傷害。</p><p>手機使用畫面下方按鈕，可同時前進、轉向與攻擊；橫向遊玩視野更寬。</p></div></section>
+<div id="toast" class="toast" role="status" aria-live="polite"></div><footer class="bottom-bar"><span class="control-hint"><kbd>WASD</kbd> 駕駛 <kbd>SPACE</kbd> 攻擊 <kbd>E</kbd> 技能 <kbd>B</kbd> 商店</span><span id="bottomHint">積木會散，戰意不散。</span><span class="footer-edition">CONSTRUCTION CHAOS CLUB</span></footer>
+</main><noscript>請開啟 JavaScript，才能玩積木工地大亂鬥。</noscript></body></html>
